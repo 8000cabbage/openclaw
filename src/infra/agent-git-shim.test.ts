@@ -541,6 +541,8 @@ it.skipIf(process.platform === "win32")(
           expect(result.exitCode).toBe(2);
           expect(result.aggregated).toContain("gh api repos/<owner>/<repo>/commits/<sha>");
           expect(result.aggregated).toContain("compare/<base>...<head>");
+          expect(result.aggregated).toContain("git merge-base <base> <head>");
+          expect(result.aggregated).not.toContain("openclaw doctor --fix");
         }
       }
       git(shared, "config", `url.${pathToFileURL(fork).href}.insteadOf`, forkUrl);
@@ -558,7 +560,7 @@ it.skipIf(process.platform === "win32")(
       expect((await command(["fetch", forkUrl, "contributor-pr"], linked)).exitCode).toBe(0);
       expect(await fs.readFile(shallow, "utf8")).toBe(boundary);
       expect(Number(git(linked, "rev-list", "--count", "FETCH_HEAD"))).toBeGreaterThan(64);
-      // Ordinary fetch gets new tips without deepening; API/Doctor guidance is necessary.
+      // Ordinary fetch gets new tips without acquiring older history.
       git(origin, "commit", "--allow-empty", "-m", "next tip");
       const next = git(origin, "rev-parse", "HEAD");
       expect((await command(["fetch", "origin", "main"], linked)).exitCode).toBe(0);
